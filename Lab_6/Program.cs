@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.IO;
 
 namespace ConsoleApp1
 {
@@ -21,11 +22,11 @@ namespace ConsoleApp1
             while (isRunning)
             {
                 Console.WriteLine("\n0 - Выход");
-                Console.WriteLine("1 - Задание 1 (Делегаты)");
-                Console.WriteLine("2 - Задание 2 (Расширяющие методы)");
-                Console.WriteLine("3 - Задание 3 (Анонимные типы)");
-                Console.WriteLine("4 - Задание 4 (Кот)");
-                Console.WriteLine("5 - Задание 5 (Дроби)");
+                Console.WriteLine("1 - Калькулятор");
+                Console.WriteLine("2 - Расширяющие методы");
+                Console.WriteLine("3 - Анонимные типы");
+                Console.WriteLine("4 - Кот");
+                Console.WriteLine("5 - Дроби");
                 Console.Write("Введите номер: ");
                 userChoice = Console.ReadLine();
 
@@ -44,10 +45,10 @@ namespace ConsoleApp1
                         TestAnonymousTypes();
                         break;
                     case "4":
-                        TestCat(inputHandler);
+                        TestCat();
                         break;
                     case "5":
-                        TestFraction(inputHandler);
+                        TestFraction();
                         break;
                     default:
                         Console.WriteLine("Нет такого пункта.");
@@ -81,35 +82,93 @@ namespace ConsoleApp1
         }
 
         /// <summary>
-        /// Тестирует расширяющие методы IsPalindrome и SumEven.
+        /// Заполняет файл числами, введёнными пользователем.
+        /// </summary>
+        /// <param name="fileName">Путь к файлу для записи чисел.</param>
+        /// <param name="inputHandler">Экземпляр класса для безопасного ввода данных.</param>
+        private static void FillEvenNumbersFile(string fileName, Checked inputHandler)
+        {
+            int count = 0;
+            int index = 0;
+            int currentNumber = 0;
+
+            count = inputHandler.ReadIntInRange("Введите количество чисел: ", 1, 100);
+
+            using (StreamWriter writer = new StreamWriter(fileName, false))
+            {
+                for (index = 0; index < count; index++)
+                {
+                    currentNumber = inputHandler.ReadInt($"Число {index + 1}: ");
+                    writer.WriteLine(currentNumber);
+                }
+            }
+        }
+
+        /// <summary>
+        /// Считывает целые числа из файла. Проверяет существование файла перед чтением.
+        /// </summary>
+        /// <param name="fileName">Путь к файлу с числами.</param>
+        /// <returns>Список считанных целых чисел.</returns>
+        private static List<int> ReadEvenNumbersFromFile(string fileName)
+        {
+            List<int> numbers = new List<int>();
+            string line = "";
+            int currentNumber = 0;
+
+            if (!File.Exists(fileName))
+            {
+                Console.WriteLine($"Ошибка: файл \"{fileName}\" не найден.");
+                return numbers;
+            }
+
+            using (StreamReader reader = new StreamReader(fileName))
+            {
+                while ((line = reader.ReadLine()) != null)
+                {
+                    if (int.TryParse(line.Trim(), out currentNumber))
+                    {
+                        numbers.Add(currentNumber);
+                    }
+                }
+            }
+
+            return numbers;
+        }
+
+        /// <summary>
+        /// Тестирует расширяющий метод IsPalindrome (с клавиатуры) и SumEven (из файла).
         /// </summary>
         /// <param name="inputHandler">Экземпляр класса для безопасного ввода данных.</param>
         private static void TestExtensionMethods(Checked inputHandler)
         {
             string text = "";
+            string fileName = "even_numbers.txt";
             List<int> numbers = new List<int>();
             bool palindromeResult = false;
             int evenSum = 0;
-            int count = 0;
             int index = 0;
-            int currentNumber = 0;
 
             text = inputHandler.ReadString("Введите строку для проверки на палиндром: ");
             palindromeResult = text.IsPalindrome();
 
             Console.WriteLine($"\nСтрока \"{text}\" - палиндром: {palindromeResult}");
 
-            count = inputHandler.ReadIntInRange("Введите количество чисел в списке: ", 1, 50);
+            Console.WriteLine("\nВведите числа для записи в файл:");
+            FillEvenNumbersFile(fileName, inputHandler);
+            numbers = ReadEvenNumbersFromFile(fileName);
 
-            for (index = 0; index < count; index++)
+            if (numbers.Count > 0)
             {
-                currentNumber = inputHandler.ReadInt($"Число {index + 1}: ");
-                numbers.Add(currentNumber);
+                Console.WriteLine("\nЧисла из файла:");
+                for (index = 0; index < numbers.Count; index++)
+                {
+                    Console.Write(numbers[index] + " ");
+                }
+                Console.WriteLine();
+
+                evenSum = numbers.SumEven();
+                Console.WriteLine($"Сумма чётных чисел: {evenSum}");
             }
-
-            evenSum = numbers.SumEven();
-
-            Console.WriteLine($"\nСумма чётных чисел в списке: {evenSum}");
         }
 
         /// <summary>
@@ -118,9 +177,6 @@ namespace ConsoleApp1
         private static void TestAnonymousTypes()
         {
             Book book = null;
-            var anonymousBook = null;
-            Random randomGenerator = null;
-            var coordinatesArray = null;
             int index = 0;
             int randomX = 0;
             int randomY = 0;
@@ -128,13 +184,13 @@ namespace ConsoleApp1
             book = new Book("Война и мир", "Лев Толстой", 1869);
             Console.WriteLine($"\nИсходная книга: {book}");
 
-            anonymousBook = new { book.Title, book.Author };
+            var anonymousBook = new { book.Title, book.Author };
             Console.WriteLine($"\nАнонимный тип (только Title и Author):");
             Console.WriteLine($"Название: {anonymousBook.Title}");
             Console.WriteLine($"Автор: {anonymousBook.Author}");
 
-            randomGenerator = new Random();
-            coordinatesArray = new[]
+            Random randomGenerator = new Random();
+            var coordinatesArray = new[]
             {
                 new { X = randomGenerator.Next(1, 100), Y = randomGenerator.Next(1, 100) },
                 new { X = randomGenerator.Next(1, 100), Y = randomGenerator.Next(1, 100) },
@@ -153,21 +209,121 @@ namespace ConsoleApp1
         }
 
         /// <summary>
-        /// Тестирует класс Кот и интерфейс мяуканья.
+        /// Тестирует класс Кот, интерфейс мяуканья и подсчет мяуканий через декоратор.
         /// </summary>
-        /// <param name="inputHandler">Экземпляр класса для безопасного ввода данных.</param>
-        private static void TestCat(Checked inputHandler)
+        private static void TestCat()
         {
-            Console.WriteLine("\nЗадание 4 (Кот) - в разработке");
+            Cat barsik = null;
+            Cat murka = null;
+            Dog dog = null;
+            MeowCounter barsikCounter = null;
+            MeowCounter murkaCounter = null;
+            MeowCounter dogCounter = null;
+            IMeow[] meowingObjects = null;
+
+            Console.WriteLine("\n=== Задание 4.1: Кот мяукает ===");
+            barsik = new Cat("Барсик");
+            Console.WriteLine($"Создан: {barsik}");
+
+            Console.WriteLine("\nМяуканье один раз:");
+            barsik.Meow();
+
+            Console.WriteLine("\nМяуканье три раза:");
+            barsik.Meow(3);
+
+            Console.WriteLine("\n=== Задание 4.2: Интерфейс Мяуканье ===");
+            murka = new Cat("Мурка");
+            dog = new Dog();
+
+            barsikCounter = new MeowCounter(barsik);
+            murkaCounter = new MeowCounter(murka);
+            dogCounter = new MeowCounter(dog);
+
+            meowingObjects = new IMeow[] { barsikCounter, murkaCounter, dogCounter };
+
+            Console.WriteLine("\nВызов мяуканья у всех объектов:");
+            MakeAllMeow(meowingObjects);
+
+            Console.WriteLine("\n=== Задание 4.3: Количество мяуканий ===");
+            Console.WriteLine($"Барсик мяукал: {barsikCounter.GetMeowCount()} раз");
+            Console.WriteLine($"Мурка мяукала: {murkaCounter.GetMeowCount()} раз");
+            Console.WriteLine($"Собака мяукала: {dogCounter.GetMeowCount()} раз");
         }
 
         /// <summary>
-        /// Тестирует класс Дробь и операции с дробями.
+        /// Вызывает мяуканье у всех объектов, реализующих интерфейс IMeow.
         /// </summary>
-        /// <param name="inputHandler">Экземпляр класса для безопасного ввода данных.</param>
-        private static void TestFraction(Checked inputHandler)
+        /// <param name="meowingObjects">Массив объектов, способных мяукать.</param>
+        private static void MakeAllMeow(IMeow[] meowingObjects)
         {
-            Console.WriteLine("\nЗадание 5 (Дроби) - в разработке");
+            int index = 0;
+
+            for (index = 0; index < meowingObjects.Length; index++)
+            {
+                meowingObjects[index].Meow();
+            }
+        }
+
+        /// <summary>
+        /// Тестирует класс Дробь, операции, сравнение, клонирование и кэширование.
+        /// </summary>
+        private static void TestFraction()
+        {
+            Fraction firstFraction = null;
+            Fraction secondFraction = null;
+            Fraction thirdFraction = null;
+            Fraction resultFraction = null;
+            Fraction clonedFraction = null;
+            CachedFraction cachedFraction = null;
+            bool isEqual = false;
+
+            Console.WriteLine("\n=== Задание 5.1: Арифметика дробей ===");
+            firstFraction = new Fraction(1, 3);
+            secondFraction = new Fraction(2, 3);
+            thirdFraction = new Fraction(3, 4);
+
+            Console.WriteLine($"Созданы дроби: {firstFraction}, {secondFraction}, {thirdFraction}");
+
+            resultFraction = firstFraction + secondFraction;
+            Console.WriteLine($"{firstFraction} + {secondFraction} = {resultFraction}");
+
+            resultFraction = firstFraction * secondFraction;
+            Console.WriteLine($"{firstFraction} * {secondFraction} = {resultFraction}");
+
+            resultFraction = (firstFraction + secondFraction) / thirdFraction - 5;
+            Console.WriteLine($"({firstFraction} + {secondFraction}) / {thirdFraction} - 5 = {resultFraction}");
+
+            Console.WriteLine("\n=== Задание 5.2: Сравнение дробей ===");
+            Fraction equalFraction = new Fraction(2, 6);
+            isEqual = (firstFraction == equalFraction);
+            Console.WriteLine($"{firstFraction} == {equalFraction} ? {isEqual}");
+
+            Console.WriteLine("\n=== Задание 5.3: Клонирование ===");
+            clonedFraction = (Fraction)firstFraction.Clone();
+            Console.WriteLine($"Оригинал: {firstFraction}, Клон: {clonedFraction}");
+            Console.WriteLine($"Это один и тот же объект? {ReferenceEquals(firstFraction, clonedFraction)}");
+
+            Console.WriteLine("\n=== Задание 5.4: Кэширование ===");
+            cachedFraction = new CachedFraction(1, 3);
+            Console.WriteLine($"Вещественное значение (первый раз): {cachedFraction.GetRealValue()}");
+            Console.WriteLine($"Вещественное значение (из кэша): {cachedFraction.GetRealValue()}");
+
+            cachedFraction.SetNumerator(2);
+            Console.WriteLine($"После изменения числителя: {cachedFraction.GetRealValue()}");
+        }
+    }
+
+    /// <summary>
+    /// Дополнительный класс для тестирования интерфейса IMeow.
+    /// </summary>
+    internal class Dog : IMeow
+    {
+        /// <summary>
+        /// Издает звук мяуканья (для собаки - иронично).
+        /// </summary>
+        public void Meow()
+        {
+            Console.WriteLine("Собака: мяу! (иронично)");
         }
     }
 }
