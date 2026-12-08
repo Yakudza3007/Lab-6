@@ -23,6 +23,9 @@ namespace ConsoleApp1
                 Console.WriteLine("\n0 - Выход");
                 Console.WriteLine("1 - Задание 1 (Делегаты)");
                 Console.WriteLine("2 - Задание 2 (Расширяющие методы)");
+                Console.WriteLine("3 - Задание 3 (Анонимные типы)");
+                Console.WriteLine("4 - Задание 4 (Кот)");
+                Console.WriteLine("5 - Задание 5 (Дроби)");
                 Console.Write("Введите номер: ");
                 userChoice = Console.ReadLine();
 
@@ -36,6 +39,15 @@ namespace ConsoleApp1
                         break;
                     case "2":
                         TestExtensionMethods(inputHandler);
+                        break;
+                    case "3":
+                        TestAnonymousTypes();
+                        break;
+                    case "4":
+                        TestCat(inputHandler);
+                        break;
+                    case "5":
+                        TestFraction(inputHandler);
                         break;
                     default:
                         Console.WriteLine("Нет такого пункта.");
@@ -98,6 +110,64 @@ namespace ConsoleApp1
             evenSum = numbers.SumEven();
 
             Console.WriteLine($"\nСумма чётных чисел в списке: {evenSum}");
+        }
+
+        /// <summary>
+        /// Тестирует создание анонимных типов из объекта и массива анонимных типов.
+        /// </summary>
+        private static void TestAnonymousTypes()
+        {
+            Book book = null;
+            var anonymousBook = null;
+            Random randomGenerator = null;
+            var coordinatesArray = null;
+            int index = 0;
+            int randomX = 0;
+            int randomY = 0;
+
+            book = new Book("Война и мир", "Лев Толстой", 1869);
+            Console.WriteLine($"\nИсходная книга: {book}");
+
+            anonymousBook = new { book.Title, book.Author };
+            Console.WriteLine($"\nАнонимный тип (только Title и Author):");
+            Console.WriteLine($"Название: {anonymousBook.Title}");
+            Console.WriteLine($"Автор: {anonymousBook.Author}");
+
+            randomGenerator = new Random();
+            coordinatesArray = new[]
+            {
+                new { X = randomGenerator.Next(1, 100), Y = randomGenerator.Next(1, 100) },
+                new { X = randomGenerator.Next(1, 100), Y = randomGenerator.Next(1, 100) },
+                new { X = randomGenerator.Next(1, 100), Y = randomGenerator.Next(1, 100) },
+                new { X = randomGenerator.Next(1, 100), Y = randomGenerator.Next(1, 100) },
+                new { X = randomGenerator.Next(1, 100), Y = randomGenerator.Next(1, 100) }
+            };
+
+            Console.WriteLine("\nМассив анонимных типов (координаты):");
+            for (index = 0; index < coordinatesArray.Length; index++)
+            {
+                randomX = coordinatesArray[index].X;
+                randomY = coordinatesArray[index].Y;
+                Console.WriteLine($"Точка {index + 1}: X = {randomX}, Y = {randomY}");
+            }
+        }
+
+        /// <summary>
+        /// Тестирует класс Кот и интерфейс мяуканья.
+        /// </summary>
+        /// <param name="inputHandler">Экземпляр класса для безопасного ввода данных.</param>
+        private static void TestCat(Checked inputHandler)
+        {
+            Console.WriteLine("\nЗадание 4 (Кот) - в разработке");
+        }
+
+        /// <summary>
+        /// Тестирует класс Дробь и операции с дробями.
+        /// </summary>
+        /// <param name="inputHandler">Экземпляр класса для безопасного ввода данных.</param>
+        private static void TestFraction(Checked inputHandler)
+        {
+            Console.WriteLine("\nЗадание 5 (Дроби) - в разработке");
         }
     }
 }
