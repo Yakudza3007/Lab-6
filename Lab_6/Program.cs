@@ -1,9 +1,10 @@
 ﻿using System;
+using System.Collections.Generic;
 
 namespace ConsoleApp1
 {
     /// <summary>
-    /// Главный класс программы, содержащий точку входа и методы тестирования делегатов.
+    /// Главный класс программы, содержащий точку входа и методы тестирования.
     /// </summary>
     internal class Program
     {
@@ -20,8 +21,8 @@ namespace ConsoleApp1
             while (isRunning)
             {
                 Console.WriteLine("\n0 - Выход");
-                Console.WriteLine("1 - Задание 1 (Базовый делегат)");
-                Console.WriteLine("2 - Задание 2 (Делегат как параметр)");
+                Console.WriteLine("1 - Задание 1 (Делегаты)");
+                Console.WriteLine("2 - Задание 2 (Расширяющие методы)");
                 Console.Write("Введите номер: ");
                 userChoice = Console.ReadLine();
 
@@ -34,7 +35,7 @@ namespace ConsoleApp1
                         TestBasicDelegate(inputHandler);
                         break;
                     case "2":
-                        TestDelegateAsParameter(inputHandler);
+                        TestExtensionMethods(inputHandler);
                         break;
                     default:
                         Console.WriteLine("Нет такого пункта.");
@@ -68,28 +69,35 @@ namespace ConsoleApp1
         }
 
         /// <summary>
-        /// Тестирует передачу делегата в качестве параметра метода Calculate.
+        /// Тестирует расширяющие методы IsPalindrome и SumEven.
         /// </summary>
         /// <param name="inputHandler">Экземпляр класса для безопасного ввода данных.</param>
-        private static void TestDelegateAsParameter(Checked inputHandler)
+        private static void TestExtensionMethods(Checked inputHandler)
         {
-            int firstNumber = 0;
-            int secondNumber = 0;
-            int additionResult = 0;
-            int subtractionResult = 0;
-            int multiplicationResult = 0;
+            string text = "";
+            List<int> numbers = new List<int>();
+            bool palindromeResult = false;
+            int evenSum = 0;
+            int count = 0;
+            int index = 0;
+            int currentNumber = 0;
 
-            firstNumber = inputHandler.ReadInt("Введите первое число: ");
-            secondNumber = inputHandler.ReadInt("Введите второе число: ");
+            text = inputHandler.ReadString("Введите строку для проверки на палиндром: ");
+            palindromeResult = text.IsPalindrome();
 
-            additionResult = Calculator.Calculate(firstNumber, secondNumber, Calculator.Add);
-            subtractionResult = Calculator.Calculate(firstNumber, secondNumber, Calculator.Subtract);
-            multiplicationResult = Calculator.Calculate(firstNumber, secondNumber, Calculator.Multiply);
+            Console.WriteLine($"\nСтрока \"{text}\" - палиндром: {palindromeResult}");
 
-            Console.WriteLine($"\nЧерез Calculate:");
-            Console.WriteLine($"Сложение: {firstNumber} + {secondNumber} = {additionResult}");
-            Console.WriteLine($"Вычитание: {firstNumber} - {secondNumber} = {subtractionResult}");
-            Console.WriteLine($"Умножение: {firstNumber} * {secondNumber} = {multiplicationResult}");
+            count = inputHandler.ReadIntInRange("Введите количество чисел в списке: ", 1, 50);
+
+            for (index = 0; index < count; index++)
+            {
+                currentNumber = inputHandler.ReadInt($"Число {index + 1}: ");
+                numbers.Add(currentNumber);
+            }
+
+            evenSum = numbers.SumEven();
+
+            Console.WriteLine($"\nСумма чётных чисел в списке: {evenSum}");
         }
     }
 }
