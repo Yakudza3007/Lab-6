@@ -1,4 +1,6 @@
-﻿namespace ConsoleApp1
+﻿using System;
+
+namespace ConsoleApp1
 {
     /// <summary>
     /// Класс, представляющий кота с именем и способностью мяукать.
@@ -13,6 +15,10 @@
         /// <param name="name">Имя кота.</param>
         public Cat(string name)
         {
+            if (string.IsNullOrWhiteSpace(name))
+            {
+                throw new ArgumentException("Имя кота не может быть пустым.");
+            }
             _name = name;
         }
 

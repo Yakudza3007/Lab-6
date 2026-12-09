@@ -133,7 +133,10 @@ namespace ConsoleApp1
         /// <returns>True, если дроби равны.</returns>
         public bool Equals(Fraction other)
         {
-            if (other == null) return false;
+            if (other == null)
+            {
+                return false;
+            }
             return _numerator == other._numerator && _denominator == other._denominator;
         }
 
@@ -158,8 +161,14 @@ namespace ConsoleApp1
         /// </summary>
         public static bool operator ==(Fraction first, Fraction second)
         {
-            if (ReferenceEquals(first, second)) return true;
-            if (first == null || second == null) return false;
+            if (ReferenceEquals(first, second))
+            {
+                return true;
+            }
+            if (ReferenceEquals(first, null) || ReferenceEquals(second, null))
+            {
+                return false;
+            }
             return first.Equals(second);
         }
 

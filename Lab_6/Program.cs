@@ -45,10 +45,10 @@ namespace ConsoleApp1
                         TestAnonymousTypes(inputHandler);
                         break;
                     case "4":
-                        TestCat();
+                        TestCat(inputHandler);
                         break;
                     case "5":
-                        TestFraction();
+                        TestFraction(inputHandler);
                         break;
                     default:
                         Console.WriteLine("Нет такого пункта.");
@@ -151,7 +151,14 @@ namespace ConsoleApp1
             text = inputHandler.ReadString("Введите строку для проверки на палиндром: ");
             palindromeResult = text.IsPalindrome();
 
-            Console.WriteLine($"\nСтрока \"{text}\" - палиндром: {palindromeResult}");
+            if (palindromeResult)
+            {
+                Console.WriteLine($"\nСтрока \"{text}\" является палиндромом.");
+            }
+            else
+            {
+                Console.WriteLine($"\nСтрока \"{text}\" не является палиндромом.");
+            }
 
             Console.WriteLine("\nВведите числа для записи в файл:");
             FillEvenNumbersFile(fileName, inputHandler);
@@ -220,43 +227,60 @@ namespace ConsoleApp1
         /// <summary>
         /// Тестирует класс Кот, интерфейс мяуканья и подсчет мяуканий через декоратор.
         /// </summary>
-        private static void TestCat()
+        /// <param name="inputHandler">Экземпляр класса для безопасного ввода данных.</param>
+        private static void TestCat(Checked inputHandler)
         {
-            Cat barsik = null;
-            Cat murka = null;
+            string firstCatName = "";
+            string secondCatName = "";
+            string thirdCatName = "";
+            string dogName = "";
+            int meowCount = 0;
+            Cat firstCat = null;
+            Cat secondCat = null;
+            Cat thirdCat = null;
             Dog dog = null;
-            MeowCounter barsikCounter = null;
-            MeowCounter murkaCounter = null;
+            MeowCounter firstCatCounter = null;
+            MeowCounter secondCatCounter = null;
+            MeowCounter thirdCatCounter = null;
             MeowCounter dogCounter = null;
             IMeow[] meowingObjects = null;
 
             Console.WriteLine("\n=== Задание 4.1: Кот мяукает ===");
-            barsik = new Cat("Барсик");
-            Console.WriteLine($"Создан: {barsik}");
+            firstCatName = inputHandler.ReadString("Введите имя первого кота: ");
+            firstCat = new Cat(firstCatName);
+            Console.WriteLine($"Создан: {firstCat}");
 
             Console.WriteLine("\nМяуканье один раз:");
-            barsik.Meow();
+            firstCat.Meow();
 
-            Console.WriteLine("\nМяуканье три раза:");
-            barsik.Meow(3);
+            meowCount = inputHandler.ReadIntInRange("Сколько раз мяукать? ", 1, 20);
+            Console.WriteLine($"\nМяуканье {meowCount} раз:");
+            firstCat.Meow(meowCount);
 
             Console.WriteLine("\n=== Задание 4.2: Интерфейс Мяуканье ===");
-            murka = new Cat("Мурка");
-            dog = new Dog();
+            secondCatName = inputHandler.ReadString("Введите имя второго кота: ");
+            thirdCatName = inputHandler.ReadString("Введите имя третьего кота: ");
+            dogName = inputHandler.ReadString("Введите имя собаки: ");
 
-            barsikCounter = new MeowCounter(barsik);
-            murkaCounter = new MeowCounter(murka);
+            secondCat = new Cat(secondCatName);
+            thirdCat = new Cat(thirdCatName);
+            dog = new Dog(dogName);
+
+            firstCatCounter = new MeowCounter(firstCat);
+            secondCatCounter = new MeowCounter(secondCat);
+            thirdCatCounter = new MeowCounter(thirdCat);
             dogCounter = new MeowCounter(dog);
 
-            meowingObjects = new IMeow[] { barsikCounter, murkaCounter, dogCounter };
+            meowingObjects = new IMeow[] { firstCatCounter, secondCatCounter, thirdCatCounter, dogCounter };
 
             Console.WriteLine("\nВызов мяуканья у всех объектов:");
             MakeAllMeow(meowingObjects);
 
             Console.WriteLine("\n=== Задание 4.3: Количество мяуканий ===");
-            Console.WriteLine($"Барсик мяукал: {barsikCounter.GetMeowCount()} раз");
-            Console.WriteLine($"Мурка мяукала: {murkaCounter.GetMeowCount()} раз");
-            Console.WriteLine($"Собака мяукала: {dogCounter.GetMeowCount()} раз");
+            Console.WriteLine($"{firstCatName} мяукал: {firstCatCounter.GetMeowCount()} раз");
+            Console.WriteLine($"{secondCatName} мяукал: {secondCatCounter.GetMeowCount()} раз");
+            Console.WriteLine($"{thirdCatName} мяукал: {thirdCatCounter.GetMeowCount()} раз");
+            Console.WriteLine($"{dogName} мяукал: {dogCounter.GetMeowCount()} раз");
         }
 
         /// <summary>
@@ -274,24 +298,51 @@ namespace ConsoleApp1
         }
 
         /// <summary>
+        /// Считывает дробь с консоли с проверкой знаменателя на ноль.
+        /// </summary>
+        /// <param name="inputHandler">Экземпляр класса для безопасного ввода данных.</param>
+        /// <param name="fractionName">Название дроби для подсказки пользователю.</param>
+        /// <returns>Новый объект Fraction.</returns>
+        private static Fraction ReadFraction(Checked inputHandler, string fractionName)
+        {
+            int numerator = 0;
+            int denominator = 0;
+
+            Console.WriteLine($"\nВвод дроби {fractionName}:");
+            numerator = inputHandler.ReadInt($"Числитель: ");
+            denominator = inputHandler.ReadInt("Знаменатель: ");
+
+            while (denominator == 0)
+            {
+                Console.WriteLine("Ошибка: знаменатель не может быть равен нулю.");
+                denominator = inputHandler.ReadInt("Введите знаменатель ещё раз: ");
+            }
+
+            return new Fraction(numerator, denominator);
+        }
+
+        /// <summary>
         /// Тестирует класс Дробь, операции, сравнение, клонирование и кэширование.
         /// </summary>
-        private static void TestFraction()
+        /// <param name="inputHandler">Экземпляр класса для безопасного ввода данных.</param>
+        private static void TestFraction(Checked inputHandler)
         {
             Fraction firstFraction = null;
             Fraction secondFraction = null;
             Fraction thirdFraction = null;
             Fraction resultFraction = null;
             Fraction clonedFraction = null;
+            Fraction equalFraction = null;
             CachedFraction cachedFraction = null;
             bool isEqual = false;
+            bool isSameObject = false;
 
             Console.WriteLine("\n=== Задание 5.1: Арифметика дробей ===");
-            firstFraction = new Fraction(1, 3);
-            secondFraction = new Fraction(2, 3);
-            thirdFraction = new Fraction(3, 4);
+            firstFraction = ReadFraction(inputHandler, "1");
+            secondFraction = ReadFraction(inputHandler, "2");
+            thirdFraction = ReadFraction(inputHandler, "3");
 
-            Console.WriteLine($"Созданы дроби: {firstFraction}, {secondFraction}, {thirdFraction}");
+            Console.WriteLine($"\nСозданы дроби: {firstFraction}, {secondFraction}, {thirdFraction}");
 
             resultFraction = firstFraction + secondFraction;
             Console.WriteLine($"{firstFraction} + {secondFraction} = {resultFraction}");
@@ -303,36 +354,41 @@ namespace ConsoleApp1
             Console.WriteLine($"({firstFraction} + {secondFraction}) / {thirdFraction} - 5 = {resultFraction}");
 
             Console.WriteLine("\n=== Задание 5.2: Сравнение дробей ===");
-            Fraction equalFraction = new Fraction(2, 6);
-            isEqual = (firstFraction == equalFraction);
-            Console.WriteLine($"{firstFraction} == {equalFraction} ? {isEqual}");
+            Fraction compareFraction1 = ReadFraction(inputHandler, "1 для сравнения");
+            Fraction compareFraction2 = ReadFraction(inputHandler, "2 для сравнения");
+            isEqual = (compareFraction1 == compareFraction2);
+
+            if (isEqual)
+            {
+                Console.WriteLine($"{compareFraction1} и {compareFraction2} — дроби равны.");
+            }
+            else
+            {
+                Console.WriteLine($"{compareFraction1} и {compareFraction2} — дроби не равны.");
+            }
 
             Console.WriteLine("\n=== Задание 5.3: Клонирование ===");
             clonedFraction = (Fraction)firstFraction.Clone();
-            Console.WriteLine($"Оригинал: {firstFraction}, Клон: {clonedFraction}");
-            Console.WriteLine($"Это один и тот же объект? {ReferenceEquals(firstFraction, clonedFraction)}");
+            Console.WriteLine($"Оригинал: {firstFraction}");
+            Console.WriteLine($"Клон: {clonedFraction}");
+
+            isSameObject = ReferenceEquals(firstFraction, clonedFraction);
+            if (isSameObject)
+            {
+                Console.WriteLine("Это один и тот же объект в памяти.");
+            }
+            else
+            {
+                Console.WriteLine("Это разные объекты в памяти, но с одинаковыми значениями.");
+            }
 
             Console.WriteLine("\n=== Задание 5.4: Кэширование ===");
             cachedFraction = new CachedFraction(1, 3);
-            Console.WriteLine($"Вещественное значение (первый раз): {cachedFraction.GetRealValue()}");
-            Console.WriteLine($"Вещественное значение (из кэша): {cachedFraction.GetRealValue()}");
+            Console.WriteLine($"Вещественное значение (первый раз): {cachedFraction.GetRealValue():F2}");
+            Console.WriteLine($"Вещественное значение (из кэша): {cachedFraction.GetRealValue():F2}");
 
             cachedFraction.SetNumerator(2);
-            Console.WriteLine($"После изменения числителя: {cachedFraction.GetRealValue()}");
-        }
-    }
-
-    /// <summary>
-    /// Дополнительный класс для тестирования интерфейса IMeow.
-    /// </summary>
-    internal class Dog : IMeow
-    {
-        /// <summary>
-        /// Издает звук мяуканья (для собаки - иронично).
-        /// </summary>
-        public void Meow()
-        {
-            Console.WriteLine("Собака: мяу! (иронично)");
+            Console.WriteLine($"После изменения числителя: {cachedFraction.GetRealValue():F2}");
         }
     }
 }
