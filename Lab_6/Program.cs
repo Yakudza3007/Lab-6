@@ -42,7 +42,7 @@ namespace ConsoleApp1
                         TestExtensionMethods(inputHandler);
                         break;
                     case "3":
-                        TestAnonymousTypes();
+                        TestAnonymousTypes(inputHandler);
                         break;
                     case "4":
                         TestCat();
@@ -174,14 +174,23 @@ namespace ConsoleApp1
         /// <summary>
         /// Тестирует создание анонимных типов из объекта и массива анонимных типов.
         /// </summary>
-        private static void TestAnonymousTypes()
+        /// <param name="inputHandler">Экземпляр класса для безопасного ввода данных.</param>
+        private static void TestAnonymousTypes(Checked inputHandler)
         {
+            string bookTitle = "";
+            string bookAuthor = "";
+            int bookYear = 0;
             Book book = null;
             int index = 0;
             int randomX = 0;
             int randomY = 0;
 
-            book = new Book("Война и мир", "Лев Толстой", 1869);
+            Console.WriteLine("\nВведите данные книги:");
+            bookTitle = inputHandler.ReadString("Введите название книги: ");
+            bookAuthor = inputHandler.ReadString("Введите автора книги: ");
+            bookYear = inputHandler.ReadIntInRange("Введите год издания (1000-2100): ", 1000, 2100);
+
+            book = new Book(bookTitle, bookAuthor, bookYear);
             Console.WriteLine($"\nИсходная книга: {book}");
 
             var anonymousBook = new { book.Title, book.Author };

@@ -1,4 +1,6 @@
-﻿namespace ConsoleApp1
+﻿using System;
+
+namespace ConsoleApp1
 {
     /// <summary>
     /// Класс, представляющий книгу с названием, автором и годом издания.
@@ -21,13 +23,26 @@
         public int Year { get; set; }
 
         /// <summary>
-        /// Инициализирует новый экземпляр класса Book.
+        /// Инициализирует новый экземпляр класса Book с проверкой входных данных.
         /// </summary>
         /// <param name="title">Название книги.</param>
         /// <param name="author">Автор книги.</param>
         /// <param name="year">Год издания.</param>
         public Book(string title, string author, int year)
         {
+            if (string.IsNullOrWhiteSpace(title))
+            {
+                throw new ArgumentException("Название книги не может быть пустым.");
+            }
+            if (string.IsNullOrWhiteSpace(author))
+            {
+                throw new ArgumentException("Автор книги не может быть пустым.");
+            }
+            if (year < 1000 || year > 2100)
+            {
+                throw new ArgumentException("Год издания должен быть от 1000 до 2100.");
+            }
+
             Title = title;
             Author = author;
             Year = year;
