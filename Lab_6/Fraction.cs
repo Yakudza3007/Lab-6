@@ -11,22 +11,6 @@ namespace ConsoleApp1
         private int _denominator;
 
         /// <summary>
-        /// Числитель дроби.
-        /// </summary>
-        public int Numerator
-        {
-            get { return _numerator; }
-        }
-
-        /// <summary>
-        /// Знаменатель дроби.
-        /// </summary>
-        public int Denominator
-        {
-            get { return _denominator; }
-        }
-
-        /// <summary>
         /// Инициализирует новый экземпляр дроби и сокращает её.
         /// </summary>
         /// <param name="numerator">Числитель.</param>
@@ -47,6 +31,22 @@ namespace ConsoleApp1
             int greatestCommonDivisor = GetGreatestCommonDivisor(Math.Abs(numerator), denominator);
             _numerator = numerator / greatestCommonDivisor;
             _denominator = denominator / greatestCommonDivisor;
+        }
+
+        /// <summary>
+        /// Числитель дроби.
+        /// </summary>
+        public int Numerator
+        {
+            get { return _numerator; }
+        }
+
+        /// <summary>
+        /// Знаменатель дроби.
+        /// </summary>
+        public int Denominator
+        {
+            get { return _denominator; }
         }
 
         /// <summary>
